@@ -149,6 +149,13 @@ footer{position:relative;display:flex;justify-content:space-between;gap:12px;pad
 @media(max-width:700px){#app{grid-template-rows:54px minmax(0,1fr) 74px}header{padding:3px 5px}.identityHud{min-width:120px;gap:4px}#brand{font-size:11px}.avatarFrame{width:34px;height:34px;font-size:18px}.heroIdentity{min-width:60px;font-size:8px}.heroIdentity b{font-size:9px}.headerPower{font-size:8px}.headerPower strong{font-size:9px}.headerXp{height:4px}.resources{gap:2px}.res{min-width:0;padding:4px 5px;font-size:9px;gap:3px}.res em{display:none}.topright{gap:2px}.topright button{font-size:8px;padding:4px 5px;min-height:29px}.sideNav{left:3px;top:48%;gap:3px}.sideNav button{width:42px;min-height:43px;border-radius:10px}.sideNav b{font-size:16px}.sideNav span{font-size:7px}#leftPanel{left:49px;top:7px;width:118px;padding:6px}#rightPanel{right:4px;top:7px;width:116px;padding:6px}.panelTitle{font-size:9px;padding-bottom:3px;margin-bottom:4px}.statline{font-size:8px;margin:3px 0}#leftPanel .panelTitle:nth-of-type(2),#leftPanel #statBtn{display:none}#rightPanel .miniGear{gap:3px}#rightPanel .miniGear span{height:25px;font-size:15px}#rightPanel button{font-size:8px;padding:4px;min-height:28px}.bossbar{height:7px}#bossHud{top:5px;max-width:42vw;font-size:9px}#heroHud{bottom:4px;gap:4px}.skill{width:46px;height:46px;font-size:14px}.actionBtns{left:50px;bottom:55px}.actionBtns button{font-size:9px;padding:4px 6px;min-height:30px}footer{padding:4px 5px;gap:3px}.footerInfo{display:none}.bottomMode{gap:3px}.bottomMode .navbtn{min-width:0;padding:5px 7px;font-size:8px}.combatDock{bottom:5px;gap:4px}.skillDock{width:43px;height:43px;font-size:15px}.quickNav{display:none}}
 @media(max-width:430px){.identityHud{min-width:103px}.heroIdentity{display:none}.resources .res{font-size:8px;padding:4px 3px}.sideNav button{width:38px;min-height:39px}.sideNav span{font-size:6px}#leftPanel{width:105px}#rightPanel{width:105px}.bottomMode{display:none}}
 
+
+/* Procedural real-time 3D battlefield layer */
+#stage{position:relative;overflow:hidden;background:#070d20}
+#game{display:none!important}
+#scene3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none}
+#stage>*:not(#game):not(#scene3d){z-index:3}
+#leftPanel,#rightPanel,#bossHud,.sideNav,.actionBtns,#heroHud,.toast{z-index:5}
 </style></head>
 <body><div id="app">
 <header>
@@ -156,7 +163,7 @@ footer{position:relative;display:flex;justify-content:space-between;gap:12px;pad
 <div class="resources"><span class="res"><small>VÀNG</small>🪙 <b id="gold">12,500</b><em>＋</em></span><span class="res"><small>LINH THẠCH</small>🟢 <b id="jade">120</b><em>＋</em></span><span class="res"><small>KIM CƯƠNG</small>💎 <b id="premiumJade">0</b><em>＋</em></span><span class="res"><small>NĂNG LƯỢNG</small>⚡ <b id="energy">30</b><em>＋</em></span></div>
 <div class="topright"><button onclick="openModal('account')" id="accountBtn">♙ Tài khoản</button><button onclick="saveGame()">Lưu</button><button onclick="openModal('help')">⚙</button></div>
 </header>
-<main id="stage"><canvas id="game"></canvas>
+<main id="stage"><canvas id="game"></canvas><canvas id="scene3d" aria-label="Chiến trường 3D"></canvas>
 <nav class="sideNav" aria-label="Chức năng nhân vật">
 <button onclick="openModal('character')"><b>♟</b><span>Nhân Vật</span></button>
 <button onclick="openModal('skills')"><b>✥</b><span>Kỹ Năng</span></button>
@@ -279,7 +286,7 @@ if(attackTimer>0){/* keep timer below */}if(attackTimer>=1/(cls().stats.aspd*(1+
 // A wave ends only after all spawned enemies have been defeated. The hero's defeat ends the run.
 if(waveSpawnRemaining===0&&enemies.length===0){waveBreakTimer+=d;if(waveBreakTimer>2.0){waveBreakTimer=0;if(state.mode==='survival'&&state.wave%5===0&&!waveBossSpawned){spawnEnemy(true);waveBossSpawned=true;}else if(state.mode==='story'&&state.wave>=10){claimDiamonds('stage','stage-'+state.wave+'-'+state.kills);state.paused=true;notify('Chiến thắng! Bạn đã vượt qua 10 đợt.');}else{if(state.mode==='survival'&&state.wave%5===0)claimDiamonds('survival','survival-'+state.wave+'-'+state.kills);state.wave++;saveGame();waveSpawnRemaining=5+Math.min(5,Math.floor(state.wave/3));waveBossSpawned=false;notify('Đợt '+state.wave+' bắt đầu!');}}}else waveBreakTimer=0;
 for(let p of particles)p.life-=d;particles=particles.filter(p=>p.life>0);if(state.heroHp<=0&&!state.gameOver){state.gameOver=true;state.paused=true;setTimeout(showGameOver,300);}}
-draw();updateUI();requestAnimationFrame(loop)}
+draw();if(window.update3DScene)window.update3DScene(state,enemies,particles);updateUI();requestAnimationFrame(loop)}
 // keyboard shortcuts
 window.addEventListener('keydown',e=>{if(['q','w','e','r'].includes(e.key.toLowerCase()))castSkill(['q','w','e','r'].indexOf(e.key.toLowerCase()));if(e.key==='Escape')closeModal()});
 
@@ -302,4 +309,88 @@ window.addEventListener('pagehide',()=>{try{localStorage.setItem('tttt_proto',JS
 window.addEventListener('orientationchange',()=>setTimeout(resize,180));
 if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>setTimeout(resize,80));}
 loadGame();if(session?.token){loadCloud().catch(()=>{session=null;localStorage.removeItem('tttt_session')})}state.inventory=state.inventory||[];state.equipped=state.equipped||[];state.activeBuffs=state.activeBuffs||[];state.attributes=state.attributes||{str:0,agi:0,int:0,vit:0};state.statPoints=state.statPoints||0;state.gameOver=false;recalcHero(!state.heroMaxHp);if(!Number.isFinite(state.heroHp)||state.heroHp<=0)state.heroHp=state.heroMaxHp;resize();updateUI();requestAnimationFrame(loop);
-</script></body></html>
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+
+(()=>{
+ const canvas=document.getElementById('scene3d'); if(!canvas) return;
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+ const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101a36); scene.fog=new THREE.FogExp2(0x111b36,.012);
+ const camera=new THREE.PerspectiveCamera(43,1,.1,180); camera.position.set(0,19,28); camera.lookAt(0,0,0);
+ scene.add(new THREE.HemisphereLight(0xb8d9ff,0x20142d,2.0));
+ const moon=new THREE.DirectionalLight(0xffe0b0,2.8); moon.position.set(-10,22,10); moon.castShadow=true; moon.shadow.mapSize.set(2048,2048); scene.add(moon);
+ const blue=new THREE.PointLight(0x32aaff,65,18); blue.position.set(0,4,9); scene.add(blue);
+ const pink=new THREE.PointLight(0xff65c7,42,20); pink.position.set(-10,5,-2); scene.add(pink);
+ const mat=(c,metal=0,rough=.65,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:c,emissiveIntensity:em});
+ const stone=mat(0x555d75,.25,.82), edge=mat(0xb18c59,.55,.38), dark=mat(0x18223c,.2,.6), water=mat(0x168ed2,.35,.2,.8), gold=mat(0xffc45c,.65,.28,.35);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x101b35));ground.rotation.x=-Math.PI/2;ground.position.y=-.55;ground.receiveShadow=true;scene.add(ground);
+ // distant layered mountain silhouettes
+ for(let i=0;i<15;i++){let x=(i-7)*5.5,z=-18-Math.random()*8,h=4+Math.random()*8;
+  const m=new THREE.Mesh(new THREE.ConeGeometry(3.5,h,5),mat(i%2?0x263453:0x1a2946));m.position.set(x,h/2-0.5,z);m.rotation.y=Math.random();scene.add(m);}
+ // waterfall cliffs and luminous falls
+ for(let side of [-1,1]){
+  const cliff=new THREE.Mesh(new THREE.BoxGeometry(8,5,3),mat(0x293b58));cliff.position.set(side*13,1,-3);scene.add(cliff);
+  const fall=new THREE.Mesh(new THREE.PlaneGeometry(3.2,7),new THREE.MeshBasicMaterial({color:0x40c8ff,transparent:true,opacity:.65,side:THREE.DoubleSide}));fall.position.set(side*13,1.3,-1.35);scene.add(fall);
+  for(let i=0;i<7;i++){let x=side*(8.3+i*.6),z=-2+Math.sin(i)*.6;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.6,6),mat(0x4b2c35));trunk.position.set(x,1,z);scene.add(trunk);
+   for(let j=0;j<5;j++){let blossom=new THREE.Mesh(new THREE.IcosahedronGeometry(.75+Math.random()*.35,1),mat(i%2?0xb84c9b:0xe37ac3,0,.6,.28));blossom.position.set(x+(Math.random()-.5),2.5+Math.random(),z+(Math.random()-.5));scene.add(blossom);}}
+ }
+ // bridge, tile geometry and gold rails running from portal to fortress
+ const bridge=new THREE.Mesh(new THREE.BoxGeometry(11,.7,28),stone);bridge.position.set(0,-.15,0);bridge.receiveShadow=true;bridge.castShadow=true;scene.add(bridge);
+ for(let z=-13;z<14;z+=2){const tile=new THREE.Mesh(new THREE.BoxGeometry(10.7,.08,1.88),mat(0x747b8d,.2,.7));tile.position.set(0,.25,z);tile.receiveShadow=true;scene.add(tile);
+  for(let x of [-4.7,4.7]){let rivet=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.12),gold);rivet.position.set(x,.32,z);scene.add(rivet);}}
+ for(let side of [-1,1]){let rail=new THREE.Mesh(new THREE.BoxGeometry(.35,.8,28),edge);rail.position.set(side*5.45,.55,0);scene.add(rail);
+  for(let z=-12;z<=12;z+=4){let post=new THREE.Mesh(new THREE.BoxGeometry(.5,1.5,.5),gold);post.position.set(side*5.45,.85,z);post.castShadow=true;scene.add(post);
+   let lamp=new THREE.Mesh(new THREE.OctahedronGeometry(.42),mat(0xffbd58,.2,.25,1));lamp.position.set(side*5.45,1.8,z);scene.add(lamp);
+   const light=new THREE.PointLight(0xffa94d,9,5);light.position.copy(lamp.position);scene.add(light);}}
+ // portal at far end
+ const portal=new THREE.Group();portal.position.set(0,1,-13);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.45,.16,12,48),mat(0xe34e87,.4,.25,.9));ring.scale.y=1.35;portal.add(ring);
+ const portalCore=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),new THREE.MeshBasicMaterial({color:0x5e174d,transparent:true,opacity:.55,side:THREE.DoubleSide}));portalCore.position.z=-.08;portal.add(portalCore);scene.add(portal);
+ // fortress and crystal at near end
+ const fortress=new THREE.Group();fortress.position.set(0,0,13);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(2.5,3,.8,8),edge);base.position.y=.2;fortress.add(base);
+ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.5,0),mat(0x28baff,.3,.16,1.3));crystal.position.y=2.2;crystal.scale.set(.7,1.7,.7);fortress.add(crystal);
+ for(let side of [-1,1]){let dragon=new THREE.Mesh(new THREE.TorusKnotGeometry(.65,.18,80,10),gold);dragon.position.set(side*2.2,1.1,0);dragon.rotation.y=side*.5;fortress.add(dragon);}
+ scene.add(fortress);
+ // circular arena rune
+ const rune=new THREE.Mesh(new THREE.TorusGeometry(2.4,.035,8,80),new THREE.MeshBasicMaterial({color:0x3caaff}));rune.rotation.x=Math.PI/2;rune.position.set(0,.32,7);scene.add(rune);
+ // reusable low-poly cultivator / demon models
+ function makeFighter(isBoss=false,isHero=false){
+  const g=new THREE.Group(); const robe=mat(isHero?0xe8eaf7:(isBoss?0x7c203e:0x3b3548),.18,.5,isHero?.08:0);
+  const skin=mat(isHero?0xf0d2b4:0xb88d79); const hair=mat(isHero?0x101322:0x211b24);
+  const body=new THREE.Mesh(new THREE.ConeGeometry(isBoss?.85:.48,isBoss?2.3:1.45,6),robe);body.position.y=isBoss?1.25:.82;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(isBoss?.42:.28,10,8),skin);head.position.y=isBoss?2.65:1.75;head.castShadow=true;g.add(head);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(isBoss?.5:.34,.65,6),hair);cap.position.y=isBoss?3.05:2.02;g.add(cap);
+  const weapon=new THREE.Mesh(new THREE.BoxGeometry(.08,isBoss?2.3:1.5,.12),mat(isHero?0x58caff:0xc6a15c,.6,.2,.5));weapon.position.set(.55,isBoss?1.6:1.2,0);weapon.rotation.z=-.35;g.add(weapon);
+  if(isBoss){for(let s of [-1,1]){let horn=new THREE.Mesh(new THREE.ConeGeometry(.2,.85,5),gold);horn.position.set(s*.55,3.1,0);horn.rotation.z=s*.35;g.add(horn);}}
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(isBoss?1.1:.62,20),new THREE.MeshBasicMaterial({color:isHero?0x238fff:0x130c1c,transparent:true,opacity:.35}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;g.add(shadow);
+  return g;
+ }
+ const hero=makeFighter(false,true);hero.position.set(0,.3,6.8);hero.scale.setScalar(1.05);scene.add(hero);
+ const mobs=new Map(); let lastTime=0;
+ function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(canvas);resize();
+ window.update3DScene=(state,enemies,particles)=>{
+  const now=performance.now()*.001;hero.rotation.y=Math.sin(now*1.6)*.08;
+  const level=Number(state?.level||1);hero.scale.setScalar(1+Math.min(level,100)*.001);
+  const alive=new Set();
+  (enemies||[]).forEach((e,i)=>{const key=e.id||('enemy-'+i);alive.add(key);let obj=mobs.get(key);if(!obj){obj=makeFighter(!!e.boss,false);scene.add(obj);mobs.set(key,obj);}
+   const z=-14+(Number(e.y)||0)*32;const x=(Number(e.x||.5)-.5)*8;const sc=(e.boss?1.55:.72)+Math.max(0,Number(e.y)||0)*.42;
+   obj.position.set(x,.28,z);obj.scale.setScalar(sc);obj.rotation.y=Math.sin(now*2+i)*.12;
+   if(e.boss)obj.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(0x6b1028);});
+  });
+  for(const [key,obj] of mobs){if(!alive.has(key)){scene.remove(obj);obj.traverse(o=>{if(o.geometry)o.geometry.dispose();});mobs.delete(key);}}
+  portal.rotation.z=Math.sin(now*.6)*.07;crystal.rotation.y=now*.8;crystal.position.y=2.2+Math.sin(now*2)*.15;rune.rotation.z=now*.22;
+  blue.intensity=55+Math.sin(now*3)*12;
+  renderer.render(scene,camera);
+ };
+ function animate(){requestAnimationFrame(animate);const t=performance.now()*.001;portal.rotation.y=t*.22;renderer.render(scene,camera);}
+ animate();
+})();
+</script>
+</body></html>
