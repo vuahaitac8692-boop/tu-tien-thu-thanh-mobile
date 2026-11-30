@@ -215,6 +215,26 @@ footer{bottom:7px;width:min(420px,82vw);height:69px;padding:5px 7px;border-radiu
 .sideNav button{width:41px;min-height:43px}.sideNav b{font-size:16px}.sideNav span{font-size:6px}#leftPanel{left:49px;width:116px}#rightPanel{width:112px}.bottomMode .navbtn{min-width:74px;font-size:9px}.skillDock{width:43px;height:43px;font-size:15px}.combatDock{gap:5px}footer{width:84vw;height:61px}
 }
 
+
+/* Character/world quality pass + phone HUD collision fix */
+#mobileHud{display:none!important}
+@media(max-width:760px){
+ header{grid-template-columns:1fr auto!important}
+ .resources{position:absolute!important;left:50%!important;top:5px!important;transform:translateX(-50%)!important;z-index:15!important;gap:4px!important}
+ .identityHud{max-width:48vw!important}
+ .topright{margin-left:auto}
+ #leftPanel{top:52px!important;left:57px!important}
+ #rightPanel{top:52px!important;right:5px!important}
+ #bossHud{top:54px!important;left:50%!important}
+}
+@media(max-width:430px){
+ header{height:58px!important}
+ #leftPanel{top:54px!important}
+ #rightPanel{top:54px!important}
+ .resources{top:6px!important}
+ .res{min-width:52px!important;padding:4px 5px!important;font-size:8px!important}
+ .res small{display:none!important}
+}
 </style></head>
 <body><div id="app">
 <header>
@@ -419,28 +439,74 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.m
  // circular arena rune
  const rune=new THREE.Mesh(new THREE.TorusGeometry(2.4,.035,8,80),new THREE.MeshBasicMaterial({color:0x3caaff}));rune.rotation.x=Math.PI/2;rune.position.set(0,.32,7);scene.add(rune);
  // reusable low-poly cultivator / demon models
+
  function makeFighter(isBoss=false,isHero=false){
-  const g=new THREE.Group(); const robe=mat(isHero?0xe8eaf7:(isBoss?0x7c203e:0x3b3548),.18,.5,isHero?.08:0);
-  const skin=mat(isHero?0xf0d2b4:0xb88d79); const hair=mat(isHero?0x101322:0x211b24);
-  const body=new THREE.Mesh(new THREE.ConeGeometry(isBoss?.85:.48,isBoss?2.3:1.45,6),robe);body.position.y=isBoss?1.25:.82;body.castShadow=true;g.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(isBoss?.42:.28,10,8),skin);head.position.y=isBoss?2.65:1.75;head.castShadow=true;g.add(head);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(isBoss?.5:.34,.65,6),hair);cap.position.y=isBoss?3.05:2.02;g.add(cap);
-  const weapon=new THREE.Mesh(new THREE.BoxGeometry(.08,isBoss?2.3:1.5,.12),mat(isHero?0x58caff:0xc6a15c,.6,.2,.5));weapon.position.set(.55,isBoss?1.6:1.2,0);weapon.rotation.z=-.35;g.add(weapon);
-  if(isBoss){for(let s of [-1,1]){let horn=new THREE.Mesh(new THREE.ConeGeometry(.2,.85,5),gold);horn.position.set(s*.55,3.1,0);horn.rotation.z=s*.35;g.add(horn);}}
-  const shadow=new THREE.Mesh(new THREE.CircleGeometry(isBoss?1.1:.62,20),new THREE.MeshBasicMaterial({color:isHero?0x238fff:0x130c1c,transparent:true,opacity:.35}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;g.add(shadow);
+  const g=new THREE.Group();
+  const robe=mat(isHero?0xe8edf9:(isBoss?0x641b36:0x34364c),.22,.42,isHero?.07:0);
+  const robeDark=mat(isHero?0x263c78:(isBoss?0x321426:0x202337),.28,.5);
+  const trim=mat(isHero?0x69d9ff:(isBoss?0xff5268:0xb2a0a0),.55,.3,.24);
+  const skin=mat(isHero?0xf2d7c4:0xb88e7c,.05,.8);
+  const hair=mat(isHero?0x11182d:0x17121d,.12,.5);
+  const goldMat=mat(isHero?0xd8b56d:0x9b6b4e,.65,.32,.12);
+  const cloth=(geo,material,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+  // boots and articulated legs
+  for(const s of [-1,1]){
+   cloth(new THREE.CapsuleGeometry(.14,.48,4,8),robeDark,s*.2,.43,0,0,0,s*.02);
+   cloth(new THREE.BoxGeometry(.27,.16,.42),goldMat,s*.2,.13,.1);
+  }
+  // long layered robe, waist sash and shoulder mantle
+  cloth(new THREE.CylinderGeometry(.24,.55,1.18,8,1,true),robe,0,1.12,0);
+  cloth(new THREE.CylinderGeometry(.25,.49,.32,8),robeDark,0,.72,0);
+  cloth(new THREE.TorusGeometry(.29,.065,8,20),goldMat,0,1.27,0,Math.PI/2);
+  cloth(new THREE.BoxGeometry(.58,.12,.38),trim,0,1.48,0);
+  // chest and collar
+  cloth(new THREE.CapsuleGeometry(.27,.46,5,8),robe,0,1.68,0);
+  cloth(new THREE.ConeGeometry(.22,.32,4),robeDark,0,1.97,0);
+  // head, ears, hair cap and long back hair
+  cloth(new THREE.SphereGeometry(.235,14,12),skin,0,2.25,0);
+  cloth(new THREE.SphereGeometry(.25,12,8,0,Math.PI*2,0,Math.PI*.62),hair,0,2.34,-.015);
+  cloth(new THREE.BoxGeometry(.12,.55,.16),hair,-.13,2.02,-.18,-.22,0,-.08);
+  cloth(new THREE.BoxGeometry(.12,.62,.16),hair,.13,2.02,-.18,-.18,0,.08);
+  cloth(new THREE.BoxGeometry(.36,.07,.22),goldMat,0,2.5,0);
+  // eyes / face details
+  for(const s of [-1,1])cloth(new THREE.SphereGeometry(.025,8,6),mat(0x171a2b),s*.085,2.27,.207);
+  // arms with sleeves, cuffs and hands
+  for(const s of [-1,1]){
+   cloth(new THREE.CapsuleGeometry(.105,.48,4,8),robe,s*.39,1.55,0,0,0,s*-.28);
+   cloth(new THREE.SphereGeometry(.12,9,8),robeDark,s*.52,1.28,.02);
+   cloth(new THREE.SphereGeometry(.085,9,8),skin,s*.61,1.12,.04);
+   cloth(new THREE.TorusGeometry(.11,.035,7,12),goldMat,s*.52,1.31,.02,Math.PI/2);
+   // shoulder guards
+   cloth(new THREE.SphereGeometry(.19,8,7),goldMat,s*.37,1.83,0,0,0,s*.2).scale.set(1,.55,1);
+  }
+  // long flowing cape behind the cultivator
+  const cape=cloth(new THREE.ConeGeometry(.47,1.05,5,1,true),robeDark,0,1.15,-.34,Math.PI,0,0);
+  cape.scale.set(1,.9,.35);
+  // sword held at right side, visible silhouette
+  const blade=cloth(new THREE.BoxGeometry(.075,isBoss?1.65:1.25,.055),trim,isHero?.72:.68,1.2,.08,0,0,-.24);
+  blade.material.emissiveIntensity=.85;
+  cloth(new THREE.BoxGeometry(.28,.07,.1),goldMat,isHero?.72:.68,.58,.08,0,0,-.24);
+  cloth(new THREE.CylinderGeometry(.035,.045,.34,8),robeDark,isHero?.72:.68,.39,.08,0,0,-.24);
+  // boss horns, larger armor and glowing eyes
+  if(isBoss){
+   for(const s of [-1,1])cloth(new THREE.ConeGeometry(.13,.58,7),goldMat,s*.19,2.66,-.02,0,0,s*-.35);
+   cloth(new THREE.SphereGeometry(.29,10,8),mat(0xff263d,.2,.3,.8),0,2.26,.2);
+   g.scale.setScalar(1.45);
+  }
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(isBoss?1.05:.65,24),new THREE.MeshBasicMaterial({color:isHero?0x238fff:0x130c1c,transparent:true,opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.035;g.add(shadow);
   return g;
  }
- const hero=makeFighter(false,true);hero.position.set(0,.3,6.8);hero.scale.setScalar(1.05);scene.add(hero);
+ const hero=makeFighter(false,true);hero.position.set(0,.28,6.8);hero.scale.setScalar(1.35);scene.add(hero);
  const mobs=new Map(); let lastTime=0;
  function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  new ResizeObserver(resize).observe(canvas);resize();
  window.update3DScene=(state,enemies,particles)=>{
   const now=performance.now()*.001;hero.rotation.y=Math.sin(now*1.6)*.08;
-  const level=Number(state?.level||1);hero.scale.setScalar(1+Math.min(level,100)*.001);
+  const level=Number(state?.level||1);hero.scale.setScalar(1.35+Math.min(level,100)*.001);hero.position.y=.28+Math.sin(now*2.2)*.025;
   const alive=new Set();
   (enemies||[]).forEach((e,i)=>{const key=e.id||('enemy-'+i);alive.add(key);let obj=mobs.get(key);if(!obj){obj=makeFighter(!!e.boss,false);scene.add(obj);mobs.set(key,obj);}
-   const z=-14+(Number(e.y)||0)*32;const x=(Number(e.x||.5)-.5)*8;const sc=(e.boss?1.55:.72)+Math.max(0,Number(e.y)||0)*.42;
-   obj.position.set(x,.28,z);obj.scale.setScalar(sc);obj.rotation.y=Math.sin(now*2+i)*.12;
+   const z=-14+(Number(e.y)||0)*32;const x=(Number(e.x||.5)-.5)*8;const sc=(e.boss?1.65:.92)+Math.max(0,Number(e.y)||0)*.25;
+   obj.position.set(x,.28,z);obj.scale.setScalar(sc);obj.rotation.y=Math.sin(now*2+i)*.12;obj.position.y=.28+Math.abs(Math.sin(now*3+i))*.035;
    if(e.boss)obj.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(0x6b1028);});
   });
   for(const [key,obj] of mobs){if(!alive.has(key)){scene.remove(obj);obj.traverse(o=>{if(o.geometry)o.geometry.dispose();});mobs.delete(key);}}
