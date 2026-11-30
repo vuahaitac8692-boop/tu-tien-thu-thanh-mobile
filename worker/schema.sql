@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'player',locked INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS player_data(user_id TEXT PRIMARY KEY REFERENCES users(id),data TEXT NOT NULL DEFAULT '{}',updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wallets(user_id TEXT PRIMARY KEY REFERENCES users(id),gold INTEGER NOT NULL DEFAULT 12500,jade INTEGER NOT NULL DEFAULT 120);
+CREATE TABLE IF NOT EXISTS active_buffs(user_id TEXT NOT NULL REFERENCES users(id),buff_id TEXT NOT NULL,expires_at TEXT NOT NULL,value REAL NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(user_id,buff_id));
+CREATE TABLE IF NOT EXISTS transactions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,currency TEXT NOT NULL,kind TEXT NOT NULL,amount INTEGER NOT NULL,description TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reward_claims(event_id TEXT NOT NULL,user_id TEXT NOT NULL,source TEXT NOT NULL,amount INTEGER NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(event_id,user_id));
+CREATE TABLE IF NOT EXISTS admin_logs(id TEXT PRIMARY KEY,admin_id TEXT NOT NULL,target_user_id TEXT NOT NULL,action TEXT NOT NULL,details TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email); CREATE INDEX IF NOT EXISTS idx_transactions_user ON transactions(user_id,created_at DESC);

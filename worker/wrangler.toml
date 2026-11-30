@@ -1,0 +1,8 @@
+name = "tu-tien-thu-thanh-api"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tu-tien-thu-thanh"
+database_id = "a9c796fa-6119-4d4d-808d-ddf008075d45"
