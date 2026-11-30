@@ -1,27 +1,36 @@
-# Tu Tiên Thủ Thành – Mobile Prototype V1.1
+# Tu Tiên Thủ Thành – Mobile Prototype V1.2
 
-## Chạy trên iPhone/iPad
-Không mở `index.html` bằng Quick Look trong ứng dụng Files. Quick Look không phải môi trường trình duyệt web đầy đủ và có thể không chạy JavaScript.
+Bản thử nghiệm HTML5 dành cho Safari iPhone/iPad và Chrome Android.
 
-### Cách khuyên dùng: GitHub Pages (HTTPS)
-1. Trên GitHub, tạo repository mới, ví dụ `tu-tien-thu-thanh-mobile`.
-2. Upload `index.html` lên thư mục gốc (file `concept.png` chỉ là ảnh tham khảo, không bắt buộc).
-3. Mở **Settings → Pages**.
-4. Ở **Build and deployment**, chọn **Deploy from a branch**.
-5. Chọn branch `main`, folder `/ (root)`, rồi Save.
-6. Chờ GitHub Pages publish; mở URL HTTPS được GitHub hiển thị bằng Safari.
-7. Trong Safari có thể chọn Share → Add to Home Screen để tạo biểu tượng mở game.
+## Chạy thử
 
-### Cách thử nhanh trên máy tính
-Mở `index.html` bằng Chrome, Edge hoặc Firefox. Có thể dùng điện thoại truy cập cùng mạng Wi-Fi nếu chạy web server tĩnh trên máy tính, nhưng GitHub Pages dễ hơn vì có HTTPS.
+- Mở `index.html` bằng trình duyệt web.
+- Trên iPhone, không mở bằng Quick Look của ứng dụng Files. Hãy triển khai lên HTTPS (ví dụ GitHub Pages) rồi mở URL bằng Safari.
+- Xoay ngang điện thoại để có không gian chiến đấu tốt hơn.
 
-## Điều khiển mobile
-- Chạm Q/W/E/R để dùng 4 kỹ năng.
-- Chạm các nút dưới màn hình để mở môn phái, kỹ năng, trang bị, cảnh giới và trận pháp.
-- Có thể chơi dọc hoặc xoay ngang; ngang được khuyến nghị để có tầm nhìn rộng hơn.
-- Tự lưu khi chuyển ứng dụng hoặc đóng trang (nếu trình duyệt cho phép lưu localStorage).
+## Cập nhật V1.2
 
-## Giới hạn
-- Prototype Canvas 2D giả lập góc nhìn isometric, chưa phải mô hình 3D thật.
-- Lưu bằng localStorage của trình duyệt trên thiết bị hiện tại; không đồng bộ giữa các thiết bị và không có tài khoản máy chủ.
-- Khi xóa dữ liệu Safari/website, dữ liệu lưu cục bộ có thể mất.
+1. **Thanh kỹ năng ổn định trên mobile:** không dựng lại nút kỹ năng ở mỗi khung hình; tránh tình trạng nút bị thay thế liên tục khiến thao tác chạm khó nhận.
+2. **Kỹ năng Q/W/E/R có hiệu lực gameplay:** gây sát thương đơn mục tiêu/AOE/tuyệt kỹ, buff sát thương, tạo khiên, hồi máu hoặc khống chế tùy loại kỹ năng.
+3. **Đấu trực tiếp đến khi một bên bị hạ:** quái tiến đến vị trí giao chiến rồi tấn công nhân vật; nhân vật tự động đánh theo tầm đánh. Quái hết HP bị loại khỏi trận; hết toàn bộ quái của wave thì chuyển wave. Nhân vật hết HP thì kết thúc trận và hiện bảng kết quả.
+4. **Phân biệt tầm đánh và sức chống chịu:** Võ Đang, Nga My, Thiên Long, Tiêu Dao là đánh xa, có phòng thủ/HP thấp hơn. Minh Giáo, Thiên Sơn, Cái Bang, Thiếu Lâm là cận chiến với khả năng chống chịu cao hơn (Thiên Sơn thiên về tốc độ và chí mạng).
+5. **Thêm Tiêu Dao** theo yêu cầu bổ sung, nâng danh sách thử nghiệm từ 7 lên 8 môn phái.
+6. **Phân phối điểm khi lên cấp:** mỗi cấp nhận 3 điểm thuộc tính. Khi lên cấp, trận tạm dừng và mở bảng phân phối STR/AGI/INT/VIT; phải phân phối hết điểm rồi mới tiếp tục.
+7. Hiển thị thanh HP nhân vật và số điểm thuộc tính còn lại.
+
+## Thuộc tính
+
+- **Sức mạnh (STR):** tăng sát thương cận chiến.
+- **Nhanh nhẹn (AGI):** tăng tốc độ đánh và né tránh.
+- **Trí lực (INT):** tăng sát thương kỹ năng, đặc biệt hữu ích với môn phái đánh xa.
+- **Thể chất (VIT):** tăng HP tối đa và khả năng chống chịu.
+
+## Điều khiển
+
+- Chạm các nút Q/W/E/R để dùng kỹ năng.
+- Các kỹ năng đang hồi chiêu sẽ hiển thị số giây còn lại.
+- Mở nút **Phân phối điểm** để xem và sử dụng điểm thuộc tính.
+
+## Lưu dữ liệu
+
+Prototype lưu tiến trình trong `localStorage` của trình duyệt hiện tại. Đây chưa phải tài khoản máy chủ; dữ liệu Safari và Chrome không tự đồng bộ với nhau.
