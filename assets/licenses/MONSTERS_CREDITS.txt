@@ -1,0 +1,17 @@
+Credit lines for Monsters (CC BY 4.0). Copy the lines for the models you use.
+
+"Horned Demon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Bog Monster" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Stone Golem" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Blind Stalker" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Werewolf" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Yeti" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Cyclops" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Gargoyle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Antler Wraith" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Treant" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Lava Brute" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Deep Lurker" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+
+If you use the whole pack, one line is enough:
+"Monsters" by vinish.dev (https://vinish.dev/free-3d-models/monsters/), CC BY 4.0

@@ -1,0 +1,1 @@
+# Asset credits and licenses\n\nRecord one entry per model: filename, source URL, author, license, commercial-use permission, attribution requirements, download date.\n

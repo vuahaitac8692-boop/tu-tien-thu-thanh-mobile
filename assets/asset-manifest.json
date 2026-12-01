@@ -1,0 +1,68 @@
+{
+  "format": "glTF 2.0 binary (.glb)",
+  "runtime_paths": {
+    "hero": "models/characters/hero-xianxia.glb",
+    "enemy": "models/characters/enemy-basic.glb",
+    "boss": "models/characters/boss-demon.glb"
+  },
+  "optional_environment": [
+    "models/environment/bridge.glb",
+    "models/environment/pagoda.glb",
+    "models/environment/cherry-tree.glb",
+    "models/environment/fortress-crystal.glb"
+  ],
+  "animation_expectations": {
+    "hero": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Skill_1",
+      "Skill_2",
+      "Hit",
+      "Death"
+    ],
+    "enemy": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Hit",
+      "Death"
+    ],
+    "boss": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Skill",
+      "Hit",
+      "Death"
+    ]
+  },
+  "notes": "Place licensed GLB files at the exact paths. The client loads them automatically; if absent or invalid, procedural fallback remains.",
+  "monster_library": {
+    "directory": "models/enemies/",
+    "source": "Monsters by vinish.dev",
+    "source_url": "https://vinish.dev/free-3d-models/monsters/",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit": "Monsters by vinish.dev (https://vinish.dev/free-3d-models/monsters/), CC BY 4.0. Models included and adapted for Tu Tiên Thủ Thành.",
+    "runtime_mapping": {
+      "enemy-basic.glb": "werewolf.glb",
+      "boss-demon.glb": "horned-demon.glb"
+    },
+    "included_models": [
+      "horned-demon.glb",
+      "bog-monster.glb",
+      "stone-golem.glb",
+      "blind-stalker.glb",
+      "werewolf.glb",
+      "yeti.glb",
+      "cyclops.glb",
+      "gargoyle.glb",
+      "antler-wraith.glb",
+      "treant.glb",
+      "lava-brute.glb",
+      "deep-lurker.glb"
+    ]
+  }
+}
