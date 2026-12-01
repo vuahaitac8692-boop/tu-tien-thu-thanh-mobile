@@ -389,6 +389,14 @@ window.addEventListener('orientationchange',()=>setTimeout(resize,180));
 if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>setTimeout(resize,80));}
 loadGame();state.mode='survival';if(session?.token){loadCloud().catch(()=>{session=null;localStorage.removeItem('tttt_session');state.mode='survival';updateUI()})}document.querySelectorAll('.bottomMode .navbtn').forEach((b,i)=>b.classList.toggle('active',i===0));state.inventory=state.inventory||[];state.equipped=state.equipped||[];state.activeBuffs=state.activeBuffs||[];state.attributes=state.attributes||{str:0,agi:0,int:0,vit:0};state.statPoints=state.statPoints||0;state.gameOver=false;recalcHero(!state.heroMaxHp);if(!Number.isFinite(state.heroHp)||state.heroHp<=0)state.heroHp=state.heroMaxHp;resize();updateUI();requestAnimationFrame(loop);
 </script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+  }
+}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/loaders/GLTFLoader.js';
