@@ -7,12 +7,12 @@ FILES
 - wrangler.toml: Wrangler config; replace database_id.
 
 FEATURES IN THIS BUILD
-- Email registration/login. Passwords are PBKDF2-SHA256 hashed (210,000 iterations); API sessions are HMAC-SHA256 tokens.
+- Email registration/login. Passwords are PBKDF2-SHA256 hashed (100,000 iterations); API sessions are HMAC-SHA256 tokens.
 - Player role by default. The email configured as ADMIN_EMAIL can become Admin only when registration password exactly matches ADMIN_BOOTSTRAP_PASSWORD.
 - Admin can search players and grant gold/diamonds. Admin actions are written to admin_logs; transactions are recorded.
 - Player progress is synced to D1. Existing browser progress is migrated on first login, including current gold/jade balances.
 - Level-up grants 3 unallocated attribute points per level. Players manually distribute STR/AGI/INT/VIT. No automatic allocation.
-- Shop: Common/Rare/Epic gear uses gold; Legendary/Mythic/Immortal gear uses diamonds.
+- Shop: per-player persistent rotating gear offers; refresh costs 500 gold; Common/Rare/Epic gear uses gold; Legendary/Mythic/Immortal gear uses diamonds. Purchased gear is saved in inventory and carries stat modifiers applied when equipped.
 - Temporary elixirs: same-type duration stacks; potency does not stack. Different buff types can coexist. Buff timestamps are server-side.
 - Diamond rewards: boss +5, survival milestone +3, story clear +10. Daily limits per source are enforced by Worker: boss 20 claims, survival 5, stage 10.
 
@@ -34,7 +34,9 @@ DEPLOY CLOUDFLARE
 
 PUBLISH FRONTEND
 1. Upload index.html to the root of the GitHub Pages repository (replace old index.html).
-2. Open the game, click Tài khoản, enter the deployed Worker URL, then register/login.
+2. Open the game, click Tài khoản. On the first use, enter the deployed Worker URL and click “Lưu URL Worker”. The URL is stored in this browser/device and is reused on later visits.
+3. Register/login. Select “Lưu tài khoản” to remember the email on this device. Passwords are not stored by the game; use the browser password manager if you want password autofill.
+4. To change the Worker endpoint later, use “Đổi URL Worker” in the account panel.
 3. On first login, local V1.3 progress is migrated to the account. After that, the D1 save is the account's progress source.
 
 IMPORTANT LIMITATIONS / NEXT HARDENING
@@ -48,3 +50,8 @@ ECONOMY RULES
 - Diamonds: boss +5, survival milestone +3, story completion +10. Diamond claims are authenticated, deduplicated and daily capped by source.
 - Shop purchase level requirements are checked by Worker; the browser cannot choose a lower price or currency.
 - Note: game progression/wave and attributes are saved to player_data; wallet changes use separate server-side endpoints.
+
+EQUIPMENT SHOP UPDATE
+- Shop offers are saved in player_data; refreshing charges 500 gold and persists the new offers.
+- Purchased gear is added to inventory with slot and stat modifiers. Equip/unequip recalculates attack, max HP, defense, and attack speed; the equipped state syncs through /api/save.
+- No schema.sql migration is required for this update.
